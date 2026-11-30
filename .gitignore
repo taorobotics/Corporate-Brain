@@ -35,3 +35,9 @@ public/pdf-assets/
 /public/favicon.ico
 /public/apple-touch-icon.png
 /desktop/brand/
+# Local verification captures and runtime task output are generated during QA
+# and must not be committed as product or release assets. Existing tracked
+# evidence remains versioned; new captures require an explicit force-add.
+/artifacts/*
+/production/
+/.workbuddy/

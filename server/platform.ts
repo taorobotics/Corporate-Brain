@@ -87,6 +87,10 @@ import {
   skillReferences,
   SkillUseError,
 } from "./skill-use";
+import {
+  mountProviderPricing,
+  type ProviderPricingOptions,
+} from "./provider-pricing";
 
 const id = z.string().uuid();
 const shortText = z.string().trim().min(1).max(100);
@@ -246,6 +250,7 @@ export function createPlatform(
     nas?: NasOptions;
     dsh?: Pick<DshManager, "runDetailed" | "close">;
     communityFetch?: typeof fetch;
+    providerPricing?: ProviderPricingOptions;
   } = {},
 ) {
   const store = createStore(options.database ?? ".data/platform.sqlite");
@@ -285,6 +290,10 @@ export function createPlatform(
     }
     next();
   });
+  // This partner-facing endpoint is intentionally mounted before the session
+  // middleware. Hvoy AI fetches it server-to-server and uses the optional
+  // HMAC headers instead of a company employee session.
+  mountProviderPricing(app, options.providerPricing);
   const userById = (value: string) =>
     db.prepare(`${queryUser} WHERE u.id=?`).get(value) as Row | undefined;
   const skillById = (value: string) => {

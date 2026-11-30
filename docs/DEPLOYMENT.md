@@ -29,8 +29,13 @@ npm run desktop 启动桌面开发版。员工分发包在构建时读取 `BRAIN
 | BRAIN_NAS_PYTHON_PATH | 未设置 | 本项目安装的可选 SMB 依赖目录，详见 [NAS 接入](NAS.md) |
 | DEEPSEEK_API_KEY | 未配置 | DSH 的 `web_search` 需要的 DeepSeek 搜索凭据；不配置时联网工具会据实返回不可用 |
 | DEEPSEEK_SEARCH_BASE_URL | DeepSeek 默认搜索地址 | 可选的 DeepSeek Messages 兼容搜索网关；与公司对话模型地址分开配置 |
+| LINOROUTE_PRICING_SOURCE_URL | `https://linoroute.com/api/pricing` | hvoyAI 价格接口读取的 LinoRoute 公开价格源；必须是 `linoroute.com` 的 HTTPS 地址 |
+| LINOROUTE_USD_TO_CNY | 7.2 | LinoRoute token / 按次美元价格转换为 hvoyAI 所需 CNY 的汇率口径 |
+| HVOY_PROVIDER_PRICING_SECRET | 未配置 | 可选的 hvoyAI HMAC 密钥；设置后 `/api/provider/pricing` 要求 `X-Hvoy-Ts` 和 `X-Hvoy-Sign` |
 
 生产环境应由受控 HTTPS 入口反向代理到该服务。首次管理员初始化须由部署人员在受控入口完成，然后再向员工开放。为服务配置固定工作目录、专用运行账号与重启策略。当前没有经过生产并发压测、高可用或全面安全审计，不将本机运行检查当作可直接全员投产的证明。
+
+价格接口的完整二级域名、DNS、HTTPS 和 Nginx 只代理配置见 [LinoRoute 价格接口说明](LINOROUTE-PRICING-API.md)。推荐将 `pricing.linoroute.com` 的 A 记录指向 177.2.18.20，并只代理 `GET /api/provider/pricing`；不要把同一服务的账号、后台或员工接口暴露到该二级域名。
 
 公司提供的模型在后台添加服务名称、完整 API 前缀地址、实际模型标识、API 密钥、用途与获准部门。对话连接现在经 DSH `sdk` profile 路由，使用 OpenAI 兼容模型适配器，并提供 `web_search`、`web_fetch`、`read`、`read_image` 等工具；图片会作为原生视觉输入发送，文本文件会放入当前受限工作区供 DSH 文件工具读取。DSH 启动失败时才回退到原 OpenAI 兼容 chat/completions 请求。图片生成仍使用 images/generations，且图片服务须返回 b64_json。测试对话连接会发起一次真实调用，可能计费；保存配置本身不证明接口可用。
 
